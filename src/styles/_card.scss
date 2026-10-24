@@ -18,6 +18,38 @@
 	}
 }
 
+// --- a translated answer: the question with the language switch beside it, under it on a narrow card
+.q-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0 16px;
+	.card-q {
+		flex: 1 1 280px;
+		min-width: 0;
+	}
+}
+
+.lang-switch {
+	display: inline-flex;
+	flex: none;
+	margin: 10px 0 14px;
+	border: 1px solid var(--line);
+	button {
+		font: 11.5px/1 var(--hud);
+		letter-spacing: .08em;
+		color: var(--dim);
+		padding: 6px 10px;
+		&:hover {
+			color: var(--cyan);
+		}
+		&[aria-pressed='true'] {
+			color: #012;
+			background: var(--cyan);
+		}
+	}
+}
+
 // --- "asked by" rides along after the question instead of taking a line of its own
 .asker {
 	margin-left: 10px;

@@ -4,11 +4,11 @@ import { useHydrated } from './useHydrated';
 
 const YEAR = 365 * 24 * 60 * 60 * 1000;
 
-function setCookie(name: string, value: string): void {
+export function setCookie(name: string, value: string): void {
 	document.cookie = `${name}=${encodeURIComponent(value)}; expires=${new Date(Date.now() + YEAR).toUTCString()}; path=/; SameSite=Lax; Secure`;
 }
 
-function getCookie(name: string): string | null {
+export function getCookie(name: string): string | null {
 	const found = document.cookie.split('; ').find((cookie) => cookie.split('=')[0] === name);
 	return found ? decodeURIComponent(found.split('=')[1]) : null;
 }

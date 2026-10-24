@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { CopyButton } from './Actions';
 import Icon from './Icon';
 import { focusRecord } from '../utils/focusRecord';
+import { useShowOriginal } from '../hooks/useShowOriginal';
 import { clock } from '../utils/format';
 import { progress, segment } from '../utils/follow';
 import type { ExternalPlayer } from './Actions';
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export default function TransmissionLog({ items, active, playing, player, external, onJump }: Props) {
+	const [showOriginal] = useShowOriginal();
 	const list = useRef<HTMLOListElement>(null);
 	const { duration, now } = player;
 	// --- following pauses while someone scrolls the list by hand
@@ -73,7 +75,7 @@ export default function TransmissionLog({ items, active, playing, player, extern
 						<>
 							<b>{at != null ? clock(at) : '—'}</b>
 							<span>
-								{item.question}
+								{showOriginal && item.original ? item.original.question : item.question}
 								<small>{speakerNames(item).join(' · ') || 'Cloud Imperium'}</small>
 							</span>
 						</>

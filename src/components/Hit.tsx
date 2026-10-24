@@ -12,6 +12,7 @@ import { topicLabel } from '../topics';
 import { devUrl } from '../slug';
 import { captureCard } from '../utils/captureCard';
 import { focusRecord } from '../utils/focusRecord';
+import { useShowOriginal } from '../hooks/useShowOriginal';
 import { initials, shortDate } from '../utils/format';
 import type { QaHit, Source, Turn as TurnData } from '../types';
 
@@ -25,7 +26,7 @@ const formatted = (hit: QaHit, highlight: boolean) => (path: (string | number)[]
 	return value ?? raw;
 };
 
-function Turn({ turn, developers, children }: { turn: TurnData; developers?: string[]; children: ReactNode }) {
+function Turn({ turn, developers, lang, children }: { turn: TurnData; developers?: string[]; lang?: string; children: ReactNode }) {
 	const name = turn.speaker || turn.initials;
 	return (
 		<div className="turn">
@@ -37,8 +38,20 @@ function Turn({ turn, developers, children }: { turn: TurnData; developers?: str
 						: name || 'Cloud Imperium'}
 					{turn.role && <span>{turn.role}</span>}
 				</div>
-				<div className="txt">{children}</div>
+				<div className="txt" lang={lang}>{children}</div>
 			</div>
+		</div>
+	);
+}
+
+// --- a translated answer: English or as said; the choice applies to every translated card
+function LanguageSwitch({ language, original, onChange }: { language: string; original: boolean; onChange: (original: boolean) => void }) {
+	const code = language.toUpperCase();
+	const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? code;
+	return (
+		<div className="lang-switch" role="group" aria-label="Language" title={`EN: translated from ${name} · ${code}: as said`}>
+			<button type="button" aria-pressed={!original} onClick={() => onChange(false)}>EN</button>
+			<button type="button" aria-pressed={original} lang={language} onClick={() => onChange(true)}>{code}</button>
 		</div>
 	);
 }
@@ -69,8 +82,12 @@ function CreditLink({ credit }: { credit: string | null }) {
 }
 
 export default function Hit({ highlightQuery = false, full = false, ...hit }: QaHit & { highlightQuery?: boolean; full?: boolean }) {
-	const { id, question, asked_by, answer, source, credit, topics, developers, tldr } = hit;
-	const text = formatted(hit, highlightQuery);
+	const { id, question, asked_by, answer, source, credit, topics, developers, original } = hit;
+	const [showOriginal, setShowOriginal] = useShowOriginal();
+	const asSaid = Boolean(original) && showOriginal;
+	const text = formatted(hit, highlightQuery && !asSaid);
+	// --- the summary is English: it goes with the English answer
+	const tldr = asSaid ? null : hit.tldr;
 	const card = useRef<HTMLElement>(null);
 	// --- opened with #rec-<id>: also scrolls there when the card only appeared after the page loaded
 	useEffect(() => {
@@ -80,14 +97,22 @@ export default function Hit({ highlightQuery = false, full = false, ...hit }: Qa
 		return () => window.removeEventListener('hashchange', check);
 	}, [id]);
 	const Heading = full ? 'h1' : 'h2';
-	const title = <Highlighted text={text(['question'], question)} highlight={highlightQuery} />;
+	const title = <Highlighted text={asSaid && original ? original.question : text(['question'], question)} highlight={highlightQuery && !asSaid} />;
+	const heading = (
+		<Heading className="card-q" lang={asSaid ? original?.language : undefined}>
+			{full ? title : <Link prefetch="intent" to={`/star/vault/${id}`}>{title}</Link>}
+			{asked_by && <small className="asker">asked by {asked_by}</small>}
+		</Heading>
+	);
 
 	return (
 		<article ref={card} id={`rec-${id}`} className="frame card hit">
-			<Heading className="card-q">
-				{full ? title : <Link prefetch="intent" to={`/star/vault/${id}`}>{title}</Link>}
-				{asked_by && <small className="asker">asked by {asked_by}</small>}
-			</Heading>
+			{original ? (
+				<div className="q-row">
+					{heading}
+					<LanguageSwitch language={original.language} original={asSaid} onChange={setShowOriginal} />
+				</div>
+			) : heading}
 			{tldr && (
 				<p className="tldr">
 					<span className="tag" title="AI summary of the answer below. What was actually said is the answer itself.">TL;DR</span>
@@ -97,8 +122,8 @@ export default function Hit({ highlightQuery = false, full = false, ...hit }: Qa
 			{/* --- under a summary, two lines of the answer are enough as a teaser */}
 			<AnswerClamp full={full} short={Boolean(tldr)}>
 				{answer.map((turn, i) => (
-					<Turn key={i} turn={turn} developers={developers}>
-						<RichText text={text(['answer', i, 'text'], turn.text)} highlight={highlightQuery} />
+					<Turn key={i} turn={turn} developers={developers} lang={asSaid && turn.original ? original?.language : undefined}>
+						<RichText text={asSaid && turn.original ? turn.original : text(['answer', i, 'text'], turn.text)} highlight={highlightQuery && !asSaid} />
 					</Turn>
 				))}
 			</AnswerClamp>

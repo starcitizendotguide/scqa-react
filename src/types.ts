@@ -23,6 +23,8 @@ export interface Turn {
 	role: string | null;
 	/** plain text: paragraphs separated by a blank line, list items start with "- " */
 	text: string;
+	/** a translated answer: the turn as said, in the record's original language */
+	original?: string;
 }
 
 export interface Origin {
@@ -40,6 +42,8 @@ export interface QaRecord {
 	source: Source;
 	origin: Origin;
 	credit: string | null;
+	/** answers translated into English: the original language (ISO 639-1) and the question as asked */
+	original?: { language: string; question: string };
 	// --- added by the search index
 	year: number | null;
 	developers: string[];
