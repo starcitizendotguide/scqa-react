@@ -180,7 +180,7 @@
 	}
 }
 
-// --- AI summary of a long answer: a slanted chip like the topic tags, the sentence right after it
+// --- one-sentence summary of a long answer: a slanted chip like the topic tags, the sentence right after it
 .tldr {
 	margin: -4px 0 14px;
 	font: 15.5px/1.55 var(--body);
@@ -192,7 +192,6 @@
 		letter-spacing: .14em;
 		--edge: var(--cyan2);
 		color: var(--cyan);
-		cursor: help;
 	}
 }
 

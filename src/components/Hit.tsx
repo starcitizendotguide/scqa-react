@@ -115,7 +115,7 @@ export default function Hit({ highlightQuery = false, full = false, ...hit }: Qa
 			) : heading}
 			{tldr && (
 				<p className="tldr">
-					<span className="tag" title="AI summary of the answer below. What was actually said is the answer itself.">TL;DR</span>
+					<span className="tag">TL;DR</span>
 					{tldr}
 				</p>
 			)}

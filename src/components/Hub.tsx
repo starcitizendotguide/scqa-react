@@ -32,7 +32,7 @@ export function HubHeader({ icon, label, title, detail, searchUrl, total }: {
 }
 
 export function HubIntro({ text }: { text: string | null }) {
-	return text ? <p className="hub-intro">{text} <span className="tag hub-ai" title="AI summary of the answers below">AI summary</span></p> : null;
+	return text ? <p className="hub-intro">{text}</p> : null;
 }
 
 // --- per year the newest answers as one line each (question, summary, who · where · when), and a link to the rest
